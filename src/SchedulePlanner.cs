@@ -11,7 +11,6 @@ public class SchedulePlanner
     private ClinicRepository repo;
     private FeeCalculator fees = new FeeCalculator();
     private string lastError = "";
-    private DateTime foundAt;
     private List<string> holidays = new List<string>(); // "doctorId|from|to"
     private string clinicName = "City Clinic #3";
     public static bool SmsEnabled = true;
@@ -46,53 +45,15 @@ public class SchedulePlanner
             return null;
         }
         int len = VisitCatalog.Find(visitType).Minutes;
-        List<Appointment> dayList = GetDoctorDay(doctorId, day);
-        // записи пацієнта на цей день (до всіх лікарів)
-        List<Appointment> mine = repo.FindForPatient(patientId, day);
-        DateTime from = day.Date.AddHours(d.StartHour);
-        DateTime to = day.Date.AddHours(d.EndHour);
-        if (!urgent)
-            to = to.AddMinutes(-UrgentReserveMinutes); // кінець дня тільки для термінових
-        if (day.Date == DateTime.Today && from < DateTime.Now)
-            from = DateTime.Today.AddHours(DateTime.Now.Hour + 1);
-        foundAt = DateTime.MinValue;
-        // перебір слотів по 5 хв: вільні і лікар, і пацієнт
-        for (DateTime t = from; t.AddMinutes(len) <= to; t = t.AddMinutes(SlotStepMinutes))
-        {
-            if (t.Hour == LunchHour)
-                continue; // обід
-            bool ok = true;
-            foreach (Appointment a in dayList)
-            {
-                if (a.Start < t.AddMinutes(len))
-                {
-                    if (t < a.Start.AddMinutes(a.Minutes))
-                    {
-                        ok = false;
-                        break;
-                    }
-                }
-            }
-            foreach (Appointment a in mine)
-            {
-                // пауза між візитами одного пацієнта
-                if (Math.Abs((a.Start - t).TotalMinutes) < PatientGapMinutes)
-                    ok = false;
-            }
-            if (ok)
-            {
-                foundAt = t;
-                break;
-            }
-        }
-        if (foundAt == DateTime.MinValue)
+        DateTime? slot = FindFreeSlot(d, patientId, day, len, urgent);
+        if (slot == null)
         {
             failedCount++;
             lastError = "No free slot for " + visitType;
             return null;
         }
         Appointment ap = new Appointment { Id = ClinicRepository.NextId(), PatientId = patientId,
-            DoctorId = doctorId, VisitType = visitType, Start = foundAt, Minutes = len };
+            DoctorId = doctorId, VisitType = visitType, Start = slot.Value, Minutes = len };
         ap.Urgent = urgent;
         ap.Status = AppointmentStatus.Booked;
         ap.Fee = fees.CalcFee(ap, p);
@@ -101,6 +62,43 @@ public class SchedulePlanner
         SendSms(p.Phone, FormatSms(ap, p, d));
         AuditLog.Write("BOOK #" + ap.Id + " patient " + patientId + " doctor " + doctorId);
         return ap;
+    }
+
+    // перший час, коли вільні і лікар, і пацієнт
+    private DateTime? FindFreeSlot(Doctor d, int patientId, DateTime day, int len, bool urgent)
+    {
+        List<Appointment> dayList = GetDoctorDay(d.Id, day);
+        // записи пацієнта на цей день (до всіх лікарів)
+        List<Appointment> mine = repo.FindForPatient(patientId, day);
+        DateTime to = day.Date.AddHours(d.EndHour);
+        if (!urgent)
+            to = to.AddMinutes(-UrgentReserveMinutes); // кінець дня тільки для термінових
+        DateTime from = FirstStart(d, day);
+        for (DateTime t = from; t.AddMinutes(len) <= to; t = t.AddMinutes(SlotStepMinutes))
+        {
+            if (t.Hour != LunchHour && IsFree(t, len, dayList, mine))
+                return t;
+        }
+        return null;
+    }
+
+    private static DateTime FirstStart(Doctor d, DateTime day)
+    {
+        DateTime from = day.Date.AddHours(d.StartHour);
+        if (day.Date == DateTime.Today && from < DateTime.Now)
+            from = DateTime.Today.AddHours(DateTime.Now.Hour + 1);
+        return from;
+    }
+
+    private static bool IsFree(DateTime t, int len, List<Appointment> dayList,
+        List<Appointment> mine)
+    {
+        bool doctorBusy = dayList.Any(a =>
+            a.Start < t.AddMinutes(len) && t < a.Start.AddMinutes(a.Minutes));
+        // пауза між візитами одного пацієнта
+        bool patientBusy = mine.Any(a =>
+            Math.Abs((a.Start - t).TotalMinutes) < PatientGapMinutes);
+        return !doctorBusy && !patientBusy;
     }
 
     public string GetLastError() { return lastError; }
