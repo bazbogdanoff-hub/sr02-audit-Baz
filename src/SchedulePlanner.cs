@@ -13,9 +13,7 @@ public class SchedulePlanner
     private string lastError = "";
     public HolidayCalendar Holidays { get; } = new HolidayCalendar();
     private string clinicName = "City Clinic #3";
-    public static bool SmsEnabled = true;
-    private static int smsCounter = 0;
-    private List<string> outbox = new List<string>();
+    public SmsSender Sms { get; } = new SmsSender();
     private int bookedCount = 0;
     private int urgentCount = 0;
     private int failedCount = 0;
@@ -59,7 +57,7 @@ public class SchedulePlanner
         ap.Fee = fees.CalcFee(ap, p);
         repo.Appointments.Add(ap);
         CountStats(ap);
-        SendSms(p.Phone, FormatSms(ap, p, d));
+        Sms.Send(p.Phone, FormatSms(ap, p, d));
         AuditLog.Write("BOOK #" + ap.Id + " patient " + patientId + " doctor " + doctorId);
         return ap;
     }
@@ -108,10 +106,7 @@ public class SchedulePlanner
     }
 
     public string GetLastError() { return lastError; }
-    public List<string> GetOutbox() { return outbox; }
-    public int GetSmsCount() { return smsCounter; }
     public int GetBookedCount() { return bookedCount; }
-    public void ClearOutbox() { outbox.Clear(); }
 
     public List<Appointment> GetDoctorDay(int doctorId, DateTime day)
     {
@@ -145,33 +140,6 @@ public class SchedulePlanner
         string vt = VisitCatalog.Find(a.VisitType).Name;
         return clinicName + ": " + p.FullName + ", " + vt + " with Dr. " + d.Name + " at "
             + a.Start.ToString("HH:mm") + ", room " + d.Room + (a.Urgent ? " (URGENT)" : "");
-    }
-
-    public bool SendSms(string phone, string text)
-    {
-        string to = NormalizePhone(phone);
-        if (!SmsEnabled || to == "")
-            return false;
-        smsCounter++;
-        outbox.Add(to + ": " + text);
-        // TODO: підключити шлюз, поки що в консоль
-        Console.WriteLine("  [SMS " + smsCounter + " -> " + to + "] " + text);
-        return true;
-    }
-
-    // 067 123 45 67 / (067)123-45-67 / 380671234567 -> +380671234567
-    public string NormalizePhone(string phone)
-    {
-        if (phone == null)
-            return "";
-        string s = phone.Replace(" ", "").Replace("-", "").Replace("(", "").Replace(")", "");
-        if (s.StartsWith("+"))
-            return s;
-        if (s.StartsWith("380"))
-            return "+" + s;
-        if (s.StartsWith("0") && s.Length == 10)
-            return "+38" + s;
-        return "";
     }
 
     private void CountStats(Appointment ap)
@@ -227,6 +195,6 @@ public class SchedulePlanner
             + ", failed: " + failedCount);
         foreach (KeyValuePair<string, int> kv in perType)
             Console.WriteLine("  " + kv.Key + " = " + kv.Value);
-        Console.WriteLine("SMS sent: " + smsCounter);
+        Console.WriteLine("SMS sent: " + Sms.Count);
     }
 }

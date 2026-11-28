@@ -16,7 +16,7 @@ public class CharacterizationTests
     public CharacterizationTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        SchedulePlanner.SmsEnabled = false;
+        SmsSender.Enabled = false;
         AuditLog.FileName = Path.Combine(Path.GetTempPath(), "sr02_tests.log");
         repo.AddDoctor(1, "Ann", "therapist", 1, 8, 14);
         repo.AddDoctor(2, "Bob", "surgeon", 2, 8, 13);
@@ -180,7 +180,7 @@ public class CharacterizationTests
     [InlineData("123", "")]
     public void NormalizePhone_DifferentFormats_ReturnsCapturedValue(string input, string expected)
     {
-        Assert.Equal(expected, planner.NormalizePhone(input));
+        Assert.Equal(expected, planner.Sms.NormalizePhone(input));
     }
 
     [Fact]
