@@ -178,9 +178,9 @@ public class CharacterizationTests
     [InlineData("380671234567", "+380671234567")]
     [InlineData("+48123", "+48123")]
     [InlineData("123", "")]
-    public void NormPhone_DifferentFormats_ReturnsCapturedValue(string input, string expected)
+    public void NormalizePhone_DifferentFormats_ReturnsCapturedValue(string input, string expected)
     {
-        Assert.Equal(expected, planner.normPhone(input));
+        Assert.Equal(expected, planner.NormalizePhone(input));
     }
 
     [Fact]
