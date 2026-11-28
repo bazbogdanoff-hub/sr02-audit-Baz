@@ -23,9 +23,9 @@ public class SchedulePlanner
     }
 
     // Повертає null, причину див. у GetLastError()
-    public Appointment Book(int patientId, int doctorId, string visitType, DateTime day,
-        bool urgent)
+    public Appointment Book(BookingRequest request)
     {
+        var (patientId, doctorId, visitType, day, urgent) = request;
         lastError = "";
         Patient p = repo.FindPatient(patientId);
         Doctor d = repo.FindDoctor(doctorId);
@@ -125,7 +125,8 @@ public class SchedulePlanner
             return null;
         AppointmentStatus was = old.Status;
         old.Status = AppointmentStatus.Cancelled;
-        Appointment n = Book(old.PatientId, old.DoctorId, old.VisitType, newDay, old.Urgent);
+        Appointment n = Book(new BookingRequest(
+            old.PatientId, old.DoctorId, old.VisitType, newDay, old.Urgent));
         if (n == null)
             old.Status = was;
         return n;

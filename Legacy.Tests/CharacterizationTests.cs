@@ -31,7 +31,7 @@ public class CharacterizationTests
     }
 
     private Appointment Book(int patient, int doctor, string type, bool urgent = false) =>
-        planner.Book(patient, doctor, type, Day, urgent);
+        planner.Book(new BookingRequest(patient, doctor, type, Day, urgent));
 
     [Theory]
     [InlineData("CONS", 20, 450)]
@@ -113,7 +113,7 @@ public class CharacterizationTests
     [Fact]
     public void Book_PastDate_ReturnsNull()
     {
-        Assert.Null(planner.Book(1, 1, "CONS", new DateTime(2000, 1, 3), false));
+        Assert.Null(planner.Book(new BookingRequest(1, 1, "CONS", new DateTime(2000, 1, 3), false)));
         Assert.Equal("Date is in the past or doctor is on holiday", planner.GetLastError());
     }
 
@@ -124,7 +124,7 @@ public class CharacterizationTests
         planner.Holidays.Add(1, Day, Day.AddDays(2));
 
         Assert.Null(Book(1, 1, "CONS"));
-        Assert.NotNull(planner.Book(1, 1, "CONS", Day.AddDays(2), false));
+        Assert.NotNull(planner.Book(new BookingRequest(1, 1, "CONS", Day.AddDays(2), false)));
         Assert.Equal(1, planner.Holidays.Cancel(1));
         Assert.False(planner.Holidays.Add(1, Day, Day.AddDays(-1)));
     }
