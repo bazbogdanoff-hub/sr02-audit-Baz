@@ -18,7 +18,7 @@ public class Program
 
         SchedulePlanner planner = new SchedulePlanner();
         DateTime day = DateTime.Today.AddDays(1);
-        planner.AddHoliday(2, day.AddDays(2), day.AddDays(5));
+        planner.Holidays.Add(2, day.AddDays(2), day.AddDays(5));
         Console.WriteLine("--- Booking: tomorrow, then holiday, yesterday, unknown patient");
         Appointment a1 = Book(planner, 1, 1, "CONS", day, false);
         Appointment a2 = Book(planner, 2, 1, "PROC", day, false);

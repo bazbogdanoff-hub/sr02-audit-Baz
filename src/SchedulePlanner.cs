@@ -11,7 +11,7 @@ public class SchedulePlanner
     private ClinicRepository repo;
     private FeeCalculator fees = new FeeCalculator();
     private string lastError = "";
-    private List<Holiday> holidays = new List<Holiday>();
+    public HolidayCalendar Holidays { get; } = new HolidayCalendar();
     private string clinicName = "City Clinic #3";
     public static bool SmsEnabled = true;
     private static int smsCounter = 0;
@@ -67,7 +67,7 @@ public class SchedulePlanner
     private bool IsDateUnavailable(int doctorId, DateTime day)
     {
         bool inPast = day.Date < DateTime.Today;
-        return inPast || IsOnHoliday(doctorId, day);
+        return inPast || Holidays.IsOnHoliday(doctorId, day);
     }
 
     // перший час, коли вільні і лікар, і пацієнт
@@ -138,23 +138,6 @@ public class SchedulePlanner
         if (n == null)
             old.Status = was;
         return n;
-    }
-
-    public bool AddHoliday(int doctorId, DateTime from, DateTime to)
-    {
-        if (to < from)
-            return false;
-        holidays.Add(new Holiday(doctorId, from.Date, to.Date));
-        AuditLog.Write("HOLIDAY doctor " + doctorId);
-        return true;
-    }
-
-    public bool IsOnHoliday(int doctorId, DateTime day) =>
-        holidays.Any(h => h.Covers(doctorId, day));
-
-    public int CancelHolidays(int doctorId)
-    {
-        return holidays.RemoveAll(h => h.DoctorId == doctorId);
     }
 
     public string FormatSms(Appointment a, Patient p, Doctor d)

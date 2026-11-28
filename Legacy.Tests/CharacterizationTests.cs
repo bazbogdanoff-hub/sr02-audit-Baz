@@ -121,12 +121,12 @@ public class CharacterizationTests
     [Fact]
     public void Book_Holiday_RefusedButLastDayIsFree()
     {
-        planner.AddHoliday(1, Day, Day.AddDays(2));
+        planner.Holidays.Add(1, Day, Day.AddDays(2));
 
         Assert.Null(Book(1, 1, "CONS"));
         Assert.NotNull(planner.Book(1, 1, "CONS", Day.AddDays(2), false));
-        Assert.Equal(1, planner.CancelHolidays(1));
-        Assert.False(planner.AddHoliday(1, Day, Day.AddDays(-1)));
+        Assert.Equal(1, planner.Holidays.Cancel(1));
+        Assert.False(planner.Holidays.Add(1, Day, Day.AddDays(-1)));
     }
 
     [Fact]
