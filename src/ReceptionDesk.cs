@@ -2,6 +2,16 @@ namespace ClinicReception;
 
 public class ReceptionDesk
 {
+    private static readonly Dictionary<(string, AppointmentStatus), AppointmentStatus> Transitions =
+        new()
+        {
+            [("confirm", AppointmentStatus.Booked)] = AppointmentStatus.Confirmed,
+            [("complete", AppointmentStatus.Confirmed)] = AppointmentStatus.Completed,
+            [("cancel", AppointmentStatus.Booked)] = AppointmentStatus.Cancelled,
+            [("cancel", AppointmentStatus.Confirmed)] = AppointmentStatus.Cancelled,
+            [("noshow", AppointmentStatus.Confirmed)] = AppointmentStatus.NoShow,
+        };
+
     private ClinicRepository repo;
     public string LastMessage = "";
 
@@ -40,27 +50,11 @@ public class ReceptionDesk
             return false;
         }
         AppointmentStatus old = a.Status;
-        switch (action)
-        {
-            case "confirm":
-                if (a.Status == AppointmentStatus.Booked)
-                    a.Status = AppointmentStatus.Confirmed;
-                break;
-            case "complete":
-                if (a.Status == AppointmentStatus.Cancelled)
-                    throw new InvalidOperationException("Cannot complete a cancelled visit");
-                if (a.Status == AppointmentStatus.Confirmed)
-                    a.Status = AppointmentStatus.Completed;
-                break;
-            case "cancel":
-                if (a.Status == AppointmentStatus.Booked || a.Status == AppointmentStatus.Confirmed)
-                    a.Status = AppointmentStatus.Cancelled;
-                break;
-            case "noshow":
-                if (a.Status == AppointmentStatus.Confirmed && a.Start < DateTime.Now)
-                    a.Status = AppointmentStatus.NoShow;
-                break;
-        }
+        if (action == "complete" && old == AppointmentStatus.Cancelled)
+            throw new InvalidOperationException("Cannot complete a cancelled visit");
+        bool tooEarly = action == "noshow" && a.Start >= DateTime.Now;
+        if (!tooEarly && Transitions.TryGetValue((action, old), out var next))
+            a.Status = next;
         // статус не змінився = перехід заборонений
         if (a.Status == old)
         {
