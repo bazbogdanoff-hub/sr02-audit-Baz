@@ -2,6 +2,12 @@ namespace ClinicReception;
 
 public class FeeCalculator
 {
+    private const decimal OldPriceFactor = 0.8m;
+    private const decimal UrgentFactor = 1.25m;
+    private const decimal InsuredFactor = 0.7m;
+    private const decimal PensionerDiscount = 0.1m;
+    private const int PensionAge = 65;
+
     // тимчасово: бухгалтерія перераховує 2023 рік
     public static bool UseOldPrices = false;
 
@@ -17,14 +23,14 @@ public class FeeCalculator
             default: fee = 450m; break;
         }
         if (UseOldPrices)
-            fee = fee * 0.8m;
+            fee = fee * OldPriceFactor;
         if (a.Urgent)
-            fee = fee * 1.25m; // націнка за терміновість
-        // страхова покриває 30%, пенсіонерам (65+) ще -10%
+            fee = fee * UrgentFactor; // націнка за терміновість
+        // спочатку страхова, потім пенсійна знижка
         if (p.InsuranceNo != null && p.InsuranceNo != "")
-            fee = fee * 0.7m;
-        if (DateTime.Now.Year - p.BirthYear >= 65)
-            fee = fee - fee * 0.1m;
+            fee = fee * InsuredFactor;
+        if (DateTime.Now.Year - p.BirthYear >= PensionAge)
+            fee = fee - fee * PensionerDiscount;
         return Math.Round(fee, 2);
     }
 
