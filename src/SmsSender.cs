@@ -2,6 +2,8 @@ namespace ClinicReception;
 
 public class SmsSender
 {
+    private const string ClinicName = "City Clinic #3";
+
     public static bool Enabled = true;
     private static int counter = 0;
     private readonly List<string> outbox = new();
@@ -22,6 +24,13 @@ public class SmsSender
         // TODO TD-03: шлюз не підключений, смс іде в консоль
         Console.WriteLine("  [SMS " + counter + " -> " + to + "] " + text);
         return true;
+    }
+
+    public string Format(Appointment a, Patient p, Doctor d)
+    {
+        string vt = VisitCatalog.Find(a.VisitType).Name;
+        return ClinicName + ": " + p.FullName + ", " + vt + " with Dr. " + d.Name + " at "
+            + a.Start.ToString("HH:mm") + ", room " + d.Room + (a.Urgent ? " (URGENT)" : "");
     }
 
     // 067 123 45 67 / (067)123-45-67 / 380671234567 -> +380671234567

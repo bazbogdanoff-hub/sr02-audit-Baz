@@ -11,7 +11,6 @@ public class SchedulePlanner
     private FeeCalculator fees = new FeeCalculator();
     private string lastError = "";
     public HolidayCalendar Holidays { get; } = new HolidayCalendar();
-    private string clinicName = "City Clinic #3";
     public DoctorReports Reports { get; }
     public SmsSender Sms { get; } = new SmsSender();
     public BookingStats Stats { get; } = new BookingStats();
@@ -55,7 +54,7 @@ public class SchedulePlanner
         ap.Fee = fees.CalcFee(ap, p);
         repo.Appointments.Add(ap);
         Stats.Add(ap);
-        Sms.Send(p.Phone, FormatSms(ap, p, d));
+        Sms.Send(p.Phone, Sms.Format(ap, p, d));
         AuditLog.Write("BOOK #" + ap.Id + " patient " + patientId + " doctor " + doctorId);
         return ap;
     }
@@ -130,12 +129,5 @@ public class SchedulePlanner
         if (n == null)
             old.Status = was;
         return n;
-    }
-
-    public string FormatSms(Appointment a, Patient p, Doctor d)
-    {
-        string vt = VisitCatalog.Find(a.VisitType).Name;
-        return clinicName + ": " + p.FullName + ", " + vt + " with Dr. " + d.Name + " at "
-            + a.Start.ToString("HH:mm") + ", room " + d.Room + (a.Urgent ? " (URGENT)" : "");
     }
 }
