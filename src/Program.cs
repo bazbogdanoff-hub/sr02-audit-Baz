@@ -42,9 +42,9 @@ public class Program
         Appointment moved = planner.Reschedule(a3.Id, day.AddDays(1));
         Console.WriteLine("Moved to #" + moved.Id + " at " + moved.Start.ToString("HH:mm"));
         Console.WriteLine(new FeeCalculator().FormatInvoice(a6, repo.FindPatient(2)));
-        Console.WriteLine(planner.BuildDayReport(1, day));
-        Console.WriteLine("Load: dr1 " + planner.GetLoadPercent(1, day) + "%, dr3 "
-            + planner.GetLoadPercent(3, day) + "%, dr9 " + planner.GetLoadPercent(9, day));
+        Console.WriteLine(planner.Reports.BuildDayReport(1, day));
+        Console.WriteLine("Load: dr1 " + planner.Reports.GetLoadPercent(1, day) + "%, dr3 "
+            + planner.Reports.GetLoadPercent(3, day) + "%, dr9 " + planner.Reports.GetLoadPercent(9, day));
         planner.Stats.Print(planner.Sms.Count);
     }
 

@@ -4,7 +4,6 @@ namespace ClinicReception;
 public class SchedulePlanner
 {
     private const int LunchHour = 13;
-    private const int LunchMinutes = 60;
     private const int UrgentReserveMinutes = 30;
     private const int SlotStepMinutes = 5;
     private const int PatientGapMinutes = 30;
@@ -13,6 +12,7 @@ public class SchedulePlanner
     private string lastError = "";
     public HolidayCalendar Holidays { get; } = new HolidayCalendar();
     private string clinicName = "City Clinic #3";
+    public DoctorReports Reports { get; }
     public SmsSender Sms { get; } = new SmsSender();
     public BookingStats Stats { get; } = new BookingStats();
 
@@ -20,6 +20,7 @@ public class SchedulePlanner
     public SchedulePlanner(ClinicRepository repository = null)
     {
         repo = repository ?? ClinicRepository.Current;
+        Reports = new DoctorReports(this, repo);
     }
 
     // Повертає null, причину див. у GetLastError()
@@ -136,44 +137,5 @@ public class SchedulePlanner
         string vt = VisitCatalog.Find(a.VisitType).Name;
         return clinicName + ": " + p.FullName + ", " + vt + " with Dr. " + d.Name + " at "
             + a.Start.ToString("HH:mm") + ", room " + d.Room + (a.Urgent ? " (URGENT)" : "");
-    }
-
-    // звіт для старшої медсестри в кінці зміни
-    public string BuildDayReport(int doctorId, DateTime day)
-    {
-        Doctor d = repo.FindDoctor(doctorId);
-        if (d == null)
-            return "";
-        List<Appointment> dayList = GetDoctorDay(doctorId, day);
-        string r = "Day report: " + DescribeDoctor(d) + "\n";
-        int mins = 0;
-        foreach (Appointment a in dayList)
-        {
-            string vt = VisitCatalog.Find(a.VisitType).Name;
-            r += "  " + a.Start.ToString("HH:mm") + " " + vt + ", "
-                + repo.FindPatient(a.PatientId).FullName + " [" + a.Status + "]\n";
-            mins += a.Minutes;
-        }
-        return r + "  total: " + dayList.Count + " visits, " + mins + " min";
-    }
-
-    public int GetLoadPercent(int doctorId, DateTime day)
-    {
-        Doctor d = repo.FindDoctor(doctorId);
-        if (d == null)
-            return -1;
-        int total = (d.EndHour - d.StartHour) * 60;
-        if (d.StartHour < LunchHour && d.EndHour > LunchHour)
-            total = total - LunchMinutes;
-        int busy = 0;
-        foreach (Appointment a in GetDoctorDay(doctorId, day))
-            busy += a.Minutes;
-        return busy * 100 / total;
-    }
-
-    public string DescribeDoctor(Doctor d)
-    {
-        return "Dr. " + d.Name + " (" + d.Specialty + "), room " + d.Room + ", "
-            + d.StartHour + ":00-" + d.EndHour + ":00";
     }
 }

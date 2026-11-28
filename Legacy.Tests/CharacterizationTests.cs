@@ -159,8 +159,8 @@ public class CharacterizationTests
             "Day report: Dr. Ann (therapist), room 1, 8:00-14:00\n"
             + "  08:00 consultation, Maria [Booked]\n"
             + "  total: 1 visits, 20 min",
-            planner.BuildDayReport(1, Day));
-        Assert.Equal("", planner.BuildDayReport(9, Day));
+            planner.Reports.BuildDayReport(1, Day));
+        Assert.Equal("", planner.Reports.BuildDayReport(9, Day));
     }
 
     [Fact]
@@ -168,8 +168,8 @@ public class CharacterizationTests
     {
         Book(2, 1, "CONS");
 
-        Assert.Equal(6, planner.GetLoadPercent(1, Day));
-        Assert.Equal(-1, planner.GetLoadPercent(9, Day));
+        Assert.Equal(6, planner.Reports.GetLoadPercent(1, Day));
+        Assert.Equal(-1, planner.Reports.GetLoadPercent(9, Day));
     }
 
     [Theory]
