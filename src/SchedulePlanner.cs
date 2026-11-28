@@ -14,10 +14,7 @@ public class SchedulePlanner
     public HolidayCalendar Holidays { get; } = new HolidayCalendar();
     private string clinicName = "City Clinic #3";
     public SmsSender Sms { get; } = new SmsSender();
-    private int bookedCount = 0;
-    private int urgentCount = 0;
-    private int failedCount = 0;
-    private Dictionary<string, int> perType = new Dictionary<string, int>();
+    public BookingStats Stats { get; } = new BookingStats();
 
     // Шов для тестів: без параметра береться спільне сховище, як і раніше.
     public SchedulePlanner(ClinicRepository repository = null)
@@ -46,7 +43,7 @@ public class SchedulePlanner
         DateTime? slot = FindFreeSlot(d, patientId, day, len, urgent);
         if (slot == null)
         {
-            failedCount++;
+            Stats.AddFailure();
             lastError = "No free slot for " + visitType;
             return null;
         }
@@ -56,7 +53,7 @@ public class SchedulePlanner
         ap.Status = AppointmentStatus.Booked;
         ap.Fee = fees.CalcFee(ap, p);
         repo.Appointments.Add(ap);
-        CountStats(ap);
+        Stats.Add(ap);
         Sms.Send(p.Phone, FormatSms(ap, p, d));
         AuditLog.Write("BOOK #" + ap.Id + " patient " + patientId + " doctor " + doctorId);
         return ap;
@@ -106,7 +103,6 @@ public class SchedulePlanner
     }
 
     public string GetLastError() { return lastError; }
-    public int GetBookedCount() { return bookedCount; }
 
     public List<Appointment> GetDoctorDay(int doctorId, DateTime day)
     {
@@ -140,14 +136,6 @@ public class SchedulePlanner
         string vt = VisitCatalog.Find(a.VisitType).Name;
         return clinicName + ": " + p.FullName + ", " + vt + " with Dr. " + d.Name + " at "
             + a.Start.ToString("HH:mm") + ", room " + d.Room + (a.Urgent ? " (URGENT)" : "");
-    }
-
-    private void CountStats(Appointment ap)
-    {
-        bookedCount++;
-        if (ap.Urgent)
-            urgentCount++;
-        perType[ap.VisitType] = perType.ContainsKey(ap.VisitType) ? perType[ap.VisitType] + 1 : 1;
     }
 
     // звіт для старшої медсестри в кінці зміни
@@ -187,14 +175,5 @@ public class SchedulePlanner
     {
         return "Dr. " + d.Name + " (" + d.Specialty + "), room " + d.Room + ", "
             + d.StartHour + ":00-" + d.EndHour + ":00";
-    }
-
-    public void PrintStats()
-    {
-        Console.WriteLine("Booked: " + bookedCount + ", urgent: " + urgentCount
-            + ", failed: " + failedCount);
-        foreach (KeyValuePair<string, int> kv in perType)
-            Console.WriteLine("  " + kv.Key + " = " + kv.Value);
-        Console.WriteLine("SMS sent: " + Sms.Count);
     }
 }
