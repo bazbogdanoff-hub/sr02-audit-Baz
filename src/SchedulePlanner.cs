@@ -215,15 +215,7 @@ public class SchedulePlanner
         Doctor d = repo.FindDoctor(doctorId);
         if (d == null)
             return "";
-        List<Appointment> dayList = new List<Appointment>();
-        foreach (Appointment x in repo.Appointments)
-        {
-            if (x.DoctorId != doctorId || x.Start.Date != day.Date)
-                continue;
-            if (x.Status == AppointmentStatus.Cancelled)
-                continue;
-            dayList.Add(x);
-        }
+        List<Appointment> dayList = GetDoctorDay(doctorId, day);
         string r = "Day report: " + DescribeDoctor(d) + "\n";
         int mins = 0;
         foreach (Appointment a in dayList)
