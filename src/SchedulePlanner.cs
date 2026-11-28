@@ -39,7 +39,7 @@ public class SchedulePlanner
             lastError = "Patient or doctor not found";
             return null;
         }
-        if (day.Date < DateTime.Today || IsOnHoliday(doctorId, day))
+        if (IsDateUnavailable(doctorId, day))
         {
             lastError = "Date is in the past or doctor is on holiday";
             return null;
@@ -62,6 +62,12 @@ public class SchedulePlanner
         SendSms(p.Phone, FormatSms(ap, p, d));
         AuditLog.Write("BOOK #" + ap.Id + " patient " + patientId + " doctor " + doctorId);
         return ap;
+    }
+
+    private bool IsDateUnavailable(int doctorId, DateTime day)
+    {
+        bool inPast = day.Date < DateTime.Today;
+        return inPast || IsOnHoliday(doctorId, day);
     }
 
     // перший час, коли вільні і лікар, і пацієнт
