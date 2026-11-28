@@ -10,7 +10,7 @@ public class SmsSender
 
     public int Count => counter;
 
-    public List<string> Outbox => outbox;
+    public IReadOnlyList<string> Outbox => outbox.AsReadOnly();
 
     public void Clear() => outbox.Clear();
 
