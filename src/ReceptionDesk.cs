@@ -2,8 +2,13 @@ namespace ClinicReception;
 
 public class ReceptionDesk
 {
-    private ClinicRepository repo = ClinicRepository.Current;
+    private ClinicRepository repo;
     public string LastMessage = "";
+
+    public ReceptionDesk(ClinicRepository repository = null)
+    {
+        repo = repository ?? ClinicRepository.Current;
+    }
 
     // повертає id пацієнта або -1, якщо дані некоректні
     public int RegisterPatient(string fullName, string phone, int birthYear, string insuranceNo,

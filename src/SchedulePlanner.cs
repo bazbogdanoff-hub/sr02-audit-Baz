@@ -3,7 +3,7 @@ namespace ClinicReception;
 // Розклад. Сюди ж смс, відпустки лікарів, статистика
 public class SchedulePlanner
 {
-    private ClinicRepository repo = ClinicRepository.Current;
+    private ClinicRepository repo;
     private FeeCalculator fees = new FeeCalculator();
     private string lastError = "";
     private DateTime foundAt;
@@ -16,6 +16,12 @@ public class SchedulePlanner
     private int urgentCount = 0;
     private int failedCount = 0;
     private Dictionary<string, int> perType = new Dictionary<string, int>();
+
+    // Шов для тестів: без параметра береться спільне сховище, як і раніше.
+    public SchedulePlanner(ClinicRepository repository = null)
+    {
+        repo = repository ?? ClinicRepository.Current;
+    }
 
     // Повертає null, причину див. у GetLastError()
     public Appointment Book(int patientId, int doctorId, string visitType, DateTime day,
