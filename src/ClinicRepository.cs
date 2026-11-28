@@ -51,6 +51,8 @@ public class ClinicRepository
     public void AddDoctor(int id, string name, string specialty, int room, int startHour,
         int endHour)
     {
+        // робочий день не може закінчитися раніше, ніж почався
+        System.Diagnostics.Debug.Assert(endHour > startHour);
         Doctors.Add(new Doctor { Id = id, Name = name, Specialty = specialty, Room = room,
             StartHour = startHour, EndHour = endHour });
     }
