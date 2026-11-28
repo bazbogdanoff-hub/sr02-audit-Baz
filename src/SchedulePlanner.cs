@@ -23,6 +23,7 @@ public class SchedulePlanner
     }
 
     // Повертає null, причину див. у GetLastError()
+    // TODO TD-04: замінити коди помилок винятками; строк - після TD-01
     public Appointment Book(BookingRequest request)
     {
         var (patientId, doctorId, visitType, day, urgent) = request;
@@ -66,6 +67,7 @@ public class SchedulePlanner
     }
 
     // перший час, коли вільні і лікар, і пацієнт
+    // TODO TD-01: обід тільки за годиною початку; строк - до СР3
     private DateTime? FindFreeSlot(Doctor d, int patientId, DateTime day, int len, bool urgent)
     {
         List<Appointment> dayList = GetDoctorDay(d.Id, day);

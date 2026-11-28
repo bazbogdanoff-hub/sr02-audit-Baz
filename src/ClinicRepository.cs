@@ -1,6 +1,7 @@
 namespace ClinicReception;
 
 // Поки без бази: одна копія на всю програму
+// TODO TD-05: статичний стан; строк - після TD-04
 public class ClinicRepository
 {
     public static ClinicRepository Current = new ClinicRepository();

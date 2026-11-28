@@ -20,6 +20,7 @@ public class FeeCalculator
             fee = fee * UrgentFactor; // націнка за терміновість
         // спочатку страхова, потім пенсійна знижка
         bool isInsured = !string.IsNullOrEmpty(p.InsuranceNo);
+        // TODO TD-06: вік тільки за роком; строк - грудень
         bool isPensioner = DateTime.Now.Year - p.BirthYear >= PensionAge;
         if (isInsured)
             fee = fee * InsuredFactor;

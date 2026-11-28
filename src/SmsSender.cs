@@ -21,7 +21,7 @@ public class SmsSender
             return false;
         counter++;
         outbox.Add(to + ": " + text);
-        // TODO TD-03: шлюз не підключений, смс іде в консоль
+        // TODO TD-03: шлюз не підключений; строк - наступний семестр
         Console.WriteLine("  [SMS " + counter + " -> " + to + "] " + text);
         return true;
     }
